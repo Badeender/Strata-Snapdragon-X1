@@ -39,7 +39,7 @@ The machine has 15.6 GiB total RAM. Use a small 1–3B GGUF for initial smoke te
 
 ### Adreno OpenCL discovery test (2026-12-13)
 
-The upstream llama.cpp pre-release archive `llama-b12649-bin-win-opencl-adreno-arm64.zip` was extracted and run on this laptop. The user executed ` .\\llama-cli.exe --list-devices` from the extracted directory. It returned:
+The upstream llama.cpp pre-release archive `llama-b12649-bin-win-opencl-adreno-arm64.zip` was extracted and run on this laptop. The user executed `.\llama-cli.exe --list-devices` from the extracted directory. It returned:
 
 ```text
 Available devices:
