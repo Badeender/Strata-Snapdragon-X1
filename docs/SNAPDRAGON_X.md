@@ -2,6 +2,8 @@
 
 **Status: investigation only. No Strata engine for Windows ARM64 is implemented or released by this branch yet.**
 
+> For cross-session continuation, read [HANDOFF.md](HANDOFF.md) first. It records the current branch state, verified tests, toolchain status and next actions.
+
 This work targets Qualcomm Snapdragon X laptops, initially the X1-26-100 (Oryon CPU, Adreno GPU and Hexagon NPU). It is deliberately separate from the existing x64 Windows and Linux ARM64 builds.
 
 ## Findings in the current Strata tree
@@ -34,6 +36,17 @@ The PnP inventory sees both the Adreno GPU and the Hexagon NPU in an OK state. T
 The inventory found Git and Python launchers on `PATH`; CMake, Clang, Clang-CL and Ninja were not found by the script. The four SDK environment variables (`OPENCL_SDK_ROOT`, `HEXAGON_SDK_ROOT`, `HEXAGON_TOOLS_ROOT`, `WINDOWS_SDK_BIN`) were unset. This does not prove that Visual Studio or an SDK is absent from disk; the script checks commands and environment variables, not every possible install location.
 
 The machine has 15.6 GiB total RAM. Use a small 1–3B GGUF for initial smoke tests; do not start with Strata's large GPU-oriented packs.
+
+### Adreno OpenCL discovery test (2026-12-13)
+
+The upstream llama.cpp pre-release archive `llama-b12649-bin-win-opencl-adreno-arm64.zip` was extracted and run on this laptop. The user executed ` .\\llama-cli.exe --list-devices` from the extracted directory. It returned:
+
+```text
+Available devices:
+  GPUOpenCL: Qualcomm(R) Adreno(TM) X1-45 GPU (7991 MiB, 6967 MiB free)
+```
+
+This confirms that this packaged llama.cpp OpenCL runtime enumerates the Adreno X1-45. It does **not** yet prove that a GGUF model can load, offload, or generate tokens. Actual inference, correctness and performance remain untested.
 
 ## Candidate implementation routes
 
