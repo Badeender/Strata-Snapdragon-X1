@@ -21,13 +21,13 @@ Do not add `windows-arm64` to the supported engine matrix until a working infere
 
 The upstream [llama.cpp Snapdragon Windows guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/windows.md) documents native Windows ARM64 builds for CPU, Adreno OpenCL and Hexagon HTP. It provides a concrete reference for compiler setup, SDK discovery, device enumeration and backend validation.
 
-This is the strongest starting point for a hardware proof-of-concept. It is not a drop-in replacement for Strata: Strata has its own execution engine, model preparation, memory planner and custom kernels. We would need to determine whether to:
-1. launch an external `llama-server` as an alternate model runner and connect it to Strata's API/UI; or
-2. adapt the relevant ggml/llama.cpp backend pieces into Strata's engine.
+Importantly, the current upstream llama.cpp tree now recognises **Qwen3.8-Flash-Next** (including its Qwen4Exp conversion/model path) and Qwen3.6. That gives us a plausible same-model reference runtime, rather than needing to invent the model architecture and every operator from scratch. This is support in upstream llama.cpp, not proof that every Strata-specific pack or quantisation works there.
 
-The external-runner route is likely the smaller first experiment, provided the chosen model architecture and file format are supported by llama.cpp.
+The best initial experiment is a normal GGUF distribution of Qwen3.8-Flash-Next, run by the upstream `llama-server` and exposed through its OpenAI-compatible API. Do not assume Strata's own `.strata` packs or custom quantised artifacts are interchangeable with ordinary GGUF. The upstream OpenCL documentation currently records Windows validation on Snapdragon X Elite / Adreno X1-85, not specifically the base X1-26-100 in this laptop. Adreno acceleration therefore still needs an on-device check.
 
-**HTP caveat:** the llama.cpp Windows guide says its Hexagon HTP operator libraries need a signed catalog. Its documented development flow uses test-signing setup. This is a machine security-policy change, not a normal install step; do not enable test-signing or alter Secure Boot as part of routine bring-up. First establish whether the normal Qualcomm driver/QNN route is sufficient on the target laptop.
+This is not yet a Strata integration: Strata's server drives its own engine using an internal process protocol, while `llama-server` exposes an HTTP API. The likely sequence is to validate a standalone sidecar first, then implement a deliberate adapter/proxy if it can preserve the required chat, tool-call and streaming behaviour. Copying the GPU/NPU backend files into Strata would be a much larger and riskier port.
+
+**HTP caveat:** the llama.cpp Windows guide says its Hexagon HTP operator libraries need a signed catalog. Its documented development flow creates a test certificate and enables Windows test-signing; Secure Boot may need to be disabled. That changes the laptop's security posture. Do not enable test-signing, disable Secure Boot, or import a test certificate as part of routine bring-up. First inventory the installed NPU driver and establish whether a supported, normally signed route exists.
 
 ### B. Use ONNX Runtime's QNN Execution Provider
 
@@ -35,11 +35,11 @@ The external-runner route is likely the smaller first experiment, provided the c
 
 This route requires an ONNX graph. Strata currently loads its own model packs/GGUF-oriented artifacts and executes a custom graph; QNN EP cannot directly consume those files. A model export/translation path and validation of the operations, dynamic shapes, cache handling and expert routing would be needed.
 
-Microsoft's current Windows ML provider table explicitly lists Snapdragon X Elite and X Plus for its certified QNN provider. The base X1-26-100 is not named in that table, so support through that specific Windows ML distribution must be verified on-device rather than assumed. This is distinct from ONNX Runtime's broader QNN support claims.
+ONNX Runtime's QNN provider documentation says its Windows ARM64 package targets local Qualcomm NPU inference and that it has been built/tested with Snapdragon X SoCs. Microsoft's separate Windows ML provider table names Snapdragon X Elite (X1E...) and X Plus (X1P...) with Hexagon driver 30.0.140.0 or later; it does not explicitly name the base X1-26-100. We should therefore verify the actual driver and runtime enumeration on this machine instead of assuming Windows ML's packaged provider qualifies this exact SKU.
 
 ## Milestones
 
-1. **Device/runtime inventory.** Record Windows build, RAM, Adreno driver, Hexagon NPU presence and driver version, and whether the official QNN runtime can enumerate the NPU.
+1. **Device/runtime inventory.** Run the read-only `tools/snapdragon/inspect-device.ps1` script from PowerShell. It reports Windows build, RAM, CPU, display adapters, matching Qualcomm NPU/GPU devices and driver versions, installed build tools, and SDK environment paths. It does not install or change anything.
 2. **Baseline on the laptop.** Build or run the upstream Snapdragon llama.cpp path and compare CPU, Adreno and HTP with the same small model. This establishes whether the machine's drivers and SDKs expose each accelerator.
 3. **Model compatibility.** Verify a model architecture and quantisation that both Strata and the candidate Snapdragon runner can consume. Do not assume Strata's custom packs are interchangeable with ordinary GGUF.
 4. **Choose the integration boundary.** Prototype an external OpenAI-compatible runner first; only pursue a native Strata backend if it is justified by model support, performance or Strata-specific memory features.
@@ -60,6 +60,9 @@ Microsoft's current Windows ML provider table explicitly lists Snapdragon X Elit
 - [Strata platform/backend matrix](../terminal/strata_control/targets.py)
 - [Strata ARM quantisation CMake](../engine/cmake/backends/quant.cmake)
 - [llama.cpp Snapdragon Windows guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/windows.md)
+- [llama.cpp Adreno OpenCL support and verified devices](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENCL.md)
+- [llama.cpp Qwen3.8-Flash-Next conversion path](https://github.com/ggml-org/llama.cpp/blob/master/conversion/qwen4exp.py)
+- [Read-only device inventory script](../tools/snapdragon/inspect-device.ps1)
 - [ONNX Runtime QNN Execution Provider](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html)
 - [Qualcomm AI Engine Direct SDK](https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk)
 - [Microsoft Windows ML supported execution providers](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/supported-execution-providers)
