@@ -75,14 +75,12 @@ ONNX Runtime's QNN provider documentation says its Windows ARM64 package targets
 ## Milestones
 
 1. **Device/runtime inventory.** Done for the ASUS X1-26-100; details are recorded above.
-2. **CPU/OpenCL smoke test.** Run the upstream Windows ARM64 OpenCL/Adreno release package and list its devices. Then use a small 1–3B GGUF to compare CPU-only and Adreno-offloaded inference. This directly tests whether the X1-45 driver/compiler works despite the current verification table naming X1-85.
-3. **NPU runtime smoke test.** Separately probe ONNX Runtime QNN EP on this native ARM64 installation. The prebuilt Windows ARM64 package bundles its QNN dependencies; the docs describe Snapdragon X testing. Verify provider availability and HTP execution on this exact X1-26-100. The current Windows ML support table explicitly lists X1E (Elite) and X1P (Plus), not X1-26, so do not infer Windows ML certification from the installed driver version alone.
-4. **Model compatibility.** Verify an ONNX model that exercises QNN HTP and separately verify a normal GGUF model under llama.cpp. Do not assume Strata's custom `.strata` packs or all GGUF operators transfer to QNN.
-5. **Choose the integration boundary.** Prototype an external OpenAI-compatible runner first; only pursue a native Strata backend if it is justified by model support, performance or Strata-specific memory features.
-6. **Package and qualify.** Add an ARM64 Terminal/engine target only after the runtime works end-to-end. Keep x64 and existing GPU builds unchanged.
-3. **Model compatibility.** Verify a model architecture and quantisation that both Strata and the candidate Snapdragon runner can consume. Do not assume Strata's custom packs are interchangeable with ordinary GGUF.
-4. **Choose the integration boundary.** Prototype an external OpenAI-compatible runner first; only pursue a native Strata backend if it is justified by model support, performance or Strata-specific memory features.
-5. **Package and qualify.** Add an ARM64 Terminal/engine target only after the runtime works end-to-end. Keep x64 and existing GPU builds unchanged.
+2. **Adreno OpenCL device discovery.** Passed: the upstream Windows ARM64 OpenCL/Adreno pre-release lists the Adreno X1-45 on this laptop. This is device enumeration only.
+3. **Real model inference on Adreno.** Pending: load a small 1–3B GGUF, confirm GPU layer offload and token generation, then record performance and stability against a CPU baseline.
+4. **NPU runtime smoke test.** Separately probe ONNX Runtime QNN EP on this native ARM64 installation. Verify provider availability and actual HTP execution on this exact X1-26-100; do not infer certification from the NPU's PnP status or driver version alone.
+5. **Model compatibility.** Verify an ONNX model that exercises QNN HTP and separately verify a normal GGUF model under llama.cpp. Do not assume Strata's custom `.strata` packs or all GGUF operators transfer to QNN.
+6. **Choose the integration boundary.** Prototype an external OpenAI-compatible runner first; only pursue a native Strata backend if it is justified by model support, performance or Strata-specific memory features.
+7. **Package and qualify.** Add an ARM64 Terminal/engine target only after the runtime works end-to-end. Keep x64 and existing GPU builds unchanged.
 
 ## Acceptance criteria
 
