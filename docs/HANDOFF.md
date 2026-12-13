@@ -101,7 +101,13 @@ These commits were verified in the earlier project work; the last one below was 
 - `750c9ac93f64a82c64638787517f178c52312db2` — hardware inventory documentation refinement.
 - `23b68b14982c76c7c5390b12631b9acafa2563ec` — final pre-handoff device facts and test sequence.
 
-The branch has advanced with the handoff commit after this list; check the branch head on GitHub for the newest SHA.
+Additional documentation commits made while creating this handoff:
+
+- `f8bbf30dd4cbad8641e6538994dcca20aa1d856c` — add this project handoff.
+- `55af9100e7e06620a693790d869532324584aa1a` — record the successful Adreno device-discovery result and link the handoff from the technical document.
+- `b3ba9e25834a6099a5d8184b0111e21546f3714f` — remove the duplicate milestone entries and make the remaining test sequence explicit.
+
+The branch may advance again whenever this file is refreshed; check the branch page for the live head SHA.
 
 ## What has been learned about Strata's codebase
 
